@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cluster Teduh</title>
+    <meta
+      name="description"
+      content="Cluster 23 rumah mengelilingi satu taman. Pilih rumah di maket 3D, bongkar atapnya, ganti warna fasadnya, lalu atur kunjungan."
+    />
+    <meta name="theme-color" content="#cfe4f2" />
+    <link rel="icon" href="img/ikon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="preload" href="font/onest.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/gaya.css" />
+  </head>
+  <body>
+    <div id="muat" role="status">
+      <div id="mk" aria-hidden="true"></div>
+      <p><b>teduh</b><span id="mt">Menanam pohon</span></p>
+    </div>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs id="fk"></defs></svg>
+    <div class="lay" id="langit" aria-hidden="true"><i id="mthr"></i></div>
+    <div class="lay" id="merk" aria-hidden="true"></div>
+    <canvas class="lay" id="gl" aria-hidden="true"></canvas>
+    <canvas class="lay" id="foto" aria-hidden="true"></canvas>
+
+    <header>
+      <a href="#awal" class="lg" id="nama">teduh</a>
+      <a href="#kunjungi" class="lg" id="ajak">Atur kunjungan</a>
+    </header>
+    <nav class="lg" id="tab" aria-label="Bagian halaman">
+      <i class="th"></i>
+      <a href="#kluster"
+        ><svg viewBox="0 0 24 24"><path d="M3 11l5-4 5 4v8H3ZM13 13l4-3 4 3v6h-8M8 19v-4" /></svg>Kluster</a
+      >
+      <a href="#bongkar"
+        ><svg viewBox="0 0 24 24"><path d="M4 9l8-5 8 5M5 13h14v7H5ZM12 20v-4M4 9h16" /></svg>Rumah</a
+      >
+      <a href="#ruang"
+        ><svg viewBox="0 0 24 24">
+          <path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6H3ZM5 18v2M19 18v2" /></svg
+        >Ruang</a
+      >
+      <a href="#lokasi"
+        ><svg viewBox="0 0 24 24">
+          <path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z" />
+          <circle cx="12" cy="9.500" r="2.500" /></svg
+        >Lokasi</a
+      >
+      <a href="#kpr"
+        ><svg viewBox="0 0 24 24">
+          <rect x="5" y="3" width="14" height="18" rx="3" />
+          <path d="M9 7.500h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01" /></svg
+        >Cicilan</a
+      >
+    </nav>
+
+    <main>
+      <section id="awal">
+        <div class="pin">
+          <div class="kr lg k1">
+            <h1>Cluster kecil yang dibangun mengelilingi taman</h1>
+            <p>23 rumah, satu taman di tengah, dan mobil hanya lewat di pinggir. Putar maketnya, lalu pilih rumahmu.</p>
+            <div class="br"><a class="tb isi" href="#kluster">Pilih rumah</a><a class="tb" href="#bongkar">Lihat isinya</a></div>
+          </div>
+          <div class="kr lg k2">
+            <div class="gr">
+              <label for="jm">Jam di maket</label><output id="jo"></output
+              ><input class="gs" id="jm" type="range" min="5.75" max="20" step="0.05" value="8.5" />
+            </div>
+            <span id="jk"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="tentang">
+        <div class="pin">
+          <p id="visi"></p>
+          <ul class="lg" id="fakta"></ul>
+        </div>
+      </section>
+
+      <section id="kluster">
+        <div class="pin">
+          <div class="kr lg k1" id="kk">
+            <div id="ft" class="seg"></div>
+            <button type="button" class="sk" id="fs" aria-pressed="false">Yang tersedia saja</button>
+            <div id="ku">
+              <div class="kj">
+                <h2 id="un"></h2>
+                <span id="us"></span>
+              </div>
+              <p id="uh"></p>
+              <p id="ud"></p>
+              <ul id="ux"></ul>
+            </div>
+            <div class="br">
+              <button type="button" class="tb bl" id="u0" aria-label="Rumah sebelumnya">
+                <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button
+              ><button type="button" class="tb bl" id="u1" aria-label="Rumah berikutnya">
+                <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button
+              ><a class="tb isi" href="#bongkar">Buka rumah ini</a>
+            </div>
+          </div>
+          <ul class="lg" id="lg">
+            <li style="--c: #ffd35c">Tersedia</li>
+            <li style="--c: #ff8f5a">Dipesan</li>
+            <li style="--c: #7d8790">Terjual</li>
+          </ul>
+          <div class="lb lg" id="lu"></div>
+        </div>
+      </section>
+
+      <section id="bongkar">
+        <div class="pin">
+          <div class="kr lg k1" id="bk">
+            <h2 id="bt"></h2>
+            <p id="bd"></p>
+            <p id="bx"></p>
+          </div>
+          <div class="lb lg" id="l1"></div>
+          <div class="lb lg" id="l2"></div>
+        </div>
+      </section>
+
+      <section id="fasad">
+        <div class="pin">
+          <div class="kr lg k3" id="fp">
+            <h2>Atur wajahnya</h2>
+            <div id="fw"></div>
+            <div id="tp" class="seg"></div>
+            <p id="td"></p>
+            <button type="button" class="tb" id="acak">Acak warnanya</button>
+          </div>
+          <div class="lg" id="kt2" aria-live="polite">
+            <h3></h3>
+            <span></span>
+          </div>
+          <div class="lg" id="rg" role="group" aria-label="Pilih ruang" data-lenis-prevent></div>
+          <div class="lg" id="lt"><div id="ls" class="seg"></div></div>
+        </div>
+      </section>
+
+      <section id="ruang">
+        <div class="pin" data-fokus="1">
+          <div class="kr lg k1" id="rk">
+            <b id="rj"></b>
+            <h2 id="rn"></h2>
+            <p id="rd"></p>
+          </div>
+          <div class="lg" id="jg">
+            <svg id="jl" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+              <path id="jp" vector-effect="non-scaling-stroke" /></svg
+            ><i id="jt"></i><input id="jr" type="range" min="0" max="1000" value="0" aria-label="Geser jam di ruang keluarga" />
+          </div>
+          <p class="lg" id="tip">Pilih satu benda untuk memindah fokus</p>
+        </div>
+      </section>
+
+      <section id="lokasi">
+        <div class="pin">
+          <svg id="cc" aria-hidden="true"></svg>
+          <ul id="lo"></ul>
+          <div class="kr lg k1" id="lk">
+            <h2>Seberapa jauh dari mana-mana</h2>
+            <p>Dihitung dalam menit naik mobil dari gerbang. Coba lihat bedanya saat jam pulang kantor.</p>
+            <div id="lj" class="seg"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="kpr">
+        <div class="kr lg" id="kp">
+          <div>
+            <h2>Hitung cicilannya</h2>
+            <div id="kt" class="seg"></div>
+            <div class="gr">
+              <label for="k1">Uang muka</label><output id="o1"></output
+              ><input class="gs" id="k1" type="range" min="10" max="60" step="5" value="20" />
+            </div>
+            <div class="gr">
+              <label for="k2">Lama cicilan</label><output id="o2"></output
+              ><input class="gs" id="k2" type="range" min="5" max="25" step="1" value="15" />
+            </div>
+            <div class="gr">
+              <label for="k3">Bunga per tahun</label><output id="o3"></output
+              ><input class="gs" id="k3" type="range" min="4" max="13" step="0.25" value="7.5" />
+            </div>
+          </div>
+          <div id="kh">
+            <span>Cicilan per bulan</span>
+            <b id="kc"></b>
+            <svg
+              id="kg"
+              viewBox="0 0 400 150"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Pokok dan bunga yang dibayar tiap tahun"
+            ></svg>
+            <ul id="kl"></ul>
+            <p>Hitungan contoh dengan bunga tetap. Angka akhirnya mengikuti bank yang kamu pilih.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="kunjungi">
+        <form class="kr lg" id="kf">
+          <h2>Datang sore, lihat lampunya menyala</h2>
+          <p id="kq"></p>
+          <div id="tg" class="pl" role="group" aria-label="Pilih hari Sabtu"></div>
+          <div id="jw" class="seg"></div>
+          <label class="is">Nama<input id="nm" autocomplete="name" placeholder="Nama kamu" /></label>
+          <button class="tb isi" id="kb">Salin pesan kunjungan</button>
+          <p id="ks" role="status"></p>
+        </form>
+        <footer class="lg">
+          <span id="f1"></span><span id="f2"></span><span id="f3"></span
+          ><span>Proyek contoh: nama, harga, dan ukurannya ilustrasi.</span>
+        </footer>
+      </section>
+    </main>
+    <script src="lib/three.min.js"></script>
+    <script src="lib/lenis.min.js"></script>
+    <script src="js/kaca.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/foto.js"></script>
+    <script src="js/isi3d.js"></script>
+    <script src="js/rumah3d.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
