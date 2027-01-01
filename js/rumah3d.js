@@ -7,7 +7,8 @@ const Maket = (cv, kecil) => {
     c = new T.PerspectiveCamera(30, 1, 2, 1600),
     uT = { value: 0 };
   r.shadowMap.enabled = true;
-  r.shadowMap.type = T.PCFSoftShadowMap;
+  r.shadowMap.type = T.PCFShadowMap;
+  bayanganRingan(T);
   r.toneMapping = T.ACESFilmicToneMapping;
   let sd = 11;
   const rn = () => ((sd = (sd * 16807) % 2147483647), sd / 2147483647),
@@ -969,7 +970,7 @@ const Maket = (cv, kecil) => {
     lpu = new T.PointLight('#ffb765', 0, 14, 1.6),
     lpu2 = lpu.clone();
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(kecil ? 2048 : 3072);
+  sun.shadow.mapSize.setScalar(2048);
   r.shadowMap.autoUpdate = false;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.05;
@@ -994,7 +995,8 @@ const Maket = (cv, kecil) => {
   /* ---- gerak ---- */
   let W = 1,
     H = 1,
-    dp = Math.min(devicePixelRatio || 1, kecil ? 2 : 2),
+    q = 1.5,
+    dp = 1,
     kSun = '',
     shw = 0,
     nb = 0;
@@ -1085,18 +1087,25 @@ const Maket = (cv, kecil) => {
     rinci,
     info: r.info,
     ukur() {
-      W = innerWidth;
-      H = innerHeight;
+      [W, , H] = layar();
+      // paling tajam 1,5 kali, dan tidak pernah lebih dari 2,2 juta titik
+      dp = Math.min(devicePixelRatio || 1, q, Math.sqrt(2.2e6 / (W * H)));
       r.setPixelRatio(dp);
       r.setSize(W, H, false);
       c.aspect = W / H;
     },
+    gl: r.getContext(),
+    /** Satu tingkat lebih ringan; false kalau sudah yang paling ringan. */
     pelan() {
-      const min = Math.min(devicePixelRatio || 1, kecil ? 1.2 : 1);
-      if (dp > min) {
-        dp = Math.max(min, dp * 0.86);
-        this.ukur();
-      }
+      if (dp < 0.75) return false;
+      q = Math.max(0.7, dp * 0.76);
+      this.ukur();
+      return true;
+    },
+    siapkan: () => Promise.race([r.compileAsync(sc, c), jeda(2500)]),
+    buang() {
+      r.dispose();
+      r.forceContextLoss();
     },
     kamar(tp) {
       return ambilRinci(tp).kamar;
@@ -1312,7 +1321,7 @@ const Maket = (cv, kecil) => {
           .join() +
         (o.tp || '') +
         kMat;
-      if (ks !== kSun || (!kecil && ++nb % 5 == 0 && !o.dekat)) {
+      if (ks !== kSun || (!kecil && ++nb % 6 == 0 && !o.dekat)) {
         kSun = ks;
         r.shadowMap.needsUpdate = true;
       }

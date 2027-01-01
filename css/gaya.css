@@ -154,17 +154,14 @@ section {
   display: inline-block;
   font-style: normal;
   opacity: 0;
-  filter: blur(14px);
-  transform: translateY(0.45em) scale(1.25);
+  transform: translateY(0.45em);
   transition:
-    transform 0.8s cubic-bezier(0.2, 0.9, 0.2, 1),
-    opacity 0.6s,
-    filter 0.7s;
+    transform 0.7s cubic-bezier(0.2, 0.9, 0.2, 1),
+    opacity 0.45s;
   transition-delay: calc(var(--i) * 14ms);
 }
 .lihat .kt > i {
   opacity: 1;
-  filter: none;
   transform: none;
 }
 .odo {
@@ -189,12 +186,10 @@ section {
   display: grid;
   transition: transform 0.7s cubic-bezier(0.2, 1, 0.25, 1);
 }
-/* kaca cair */
+/* kaca: warna dan kilau tepi. Blur hanya untuk perangkat yang terbukti kuat, lihat .kaca di bawah */
 .lg {
   position: relative;
   background: var(--tint);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
   box-shadow:
     inset 0 0 26px #ffffff2e,
     inset 0 -12px 26px -10px #ffffff59,
@@ -211,7 +206,7 @@ section {
   border-radius: inherit;
   padding: 1.5px;
   background: conic-gradient(
-    from calc(var(--la, 315deg) - 52deg),
+    from 263deg,
     #ffffff30 0deg,
     #fff 52deg,
     #ffffff4d 108deg,
@@ -527,27 +522,13 @@ header > * {
   margin: auto;
 }
 .hrf .bay,
-.hrf .kc {
-  position: absolute;
-  inset: 0;
-}
-.hrf .bay {
-  background-size: 100% 100%;
-  filter: blur(16px);
-  opacity: 0.22;
-  translate: 0 16px;
-}
-.hrf .kc {
-  background: #ffffff5c;
-  -webkit-backdrop-filter: blur(8px) saturate(1.7) brightness(1.1);
-  backdrop-filter: blur(8px) saturate(1.7) brightness(1.1);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-}
 .hrf .kl {
   position: absolute;
   inset: 0;
   background-size: 100% 100%;
+}
+.hrf .bay {
+  translate: 0 16px;
 }
 
 .k1 {
@@ -1671,4 +1652,79 @@ footer {
     transition: none !important;
     animation-duration: 0s !important;
   }
+}
+
+/* ===== Kelancaran di semua perangkat ===== */
+:root {
+  --tint: #f5faf5de;
+}
+body.mlm {
+  --tint: #16241fdb;
+}
+/* laptop yang terbukti kuat mendapat kaca buram sungguhan, hanya di panel yang sedang tampak */
+.kaca {
+  --tint: #ffffffa6;
+}
+.kaca body.mlm {
+  --tint: #0e1a188c;
+}
+.kaca header > .lg,
+.kaca #tab.lg,
+.kaca .kr.lg,
+.kaca #fakta.lg,
+.kaca #jg.lg {
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+}
+#merk {
+  will-change: transform, opacity;
+}
+/* gambar jadi, untuk perangkat tanpa kartu grafis yang memadai */
+#dm,
+#df {
+  display: none;
+}
+.diam #dm,
+.diam #df {
+  display: block;
+}
+#dm {
+  z-index: 2;
+  will-change: transform;
+}
+#df {
+  z-index: 3;
+  overflow: hidden;
+  background: #15261e;
+  will-change: opacity;
+}
+#dm img,
+#df img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#dm img.on,
+#df img.on {
+  opacity: 1;
+}
+.diam #gl,
+.diam #foto,
+.diam #tip,
+.diam .lb,
+.diam #fw,
+.diam #acak {
+  display: none !important;
+}
+.diam .lg {
+  box-shadow: 0 10px 30px #15261e24;
+}
+/* kanvas di ponsel setinggi layar penuh, jadi tidak ikut melar saat bilah alamat bergerak */
+.sentuh .lay {
+  bottom: auto;
+  height: 100lvh;
 }

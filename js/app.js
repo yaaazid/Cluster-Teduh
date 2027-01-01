@@ -4,6 +4,8 @@
     SE = ['awal', 'tentang', 'kluster', 'bongkar', 'fasad', 'ruang', 'lokasi', 'kpr', 'kunjungi'];
   let W = innerWidth,
     H = innerHeight,
+    HL = innerHeight,
+    diam = null, // gambar jadi pengganti 3D dan foto hidup
     box = {},
     Y = scrollY,
     t0 = 0,
@@ -20,7 +22,7 @@
     secA = '';
   let len = null;
   try {
-    if (!calm && !window.__still) len = new Lenis({ lerp: 0.105 });
+    if (!calm && !sentuh && !window.__still) len = new Lenis({ lerp: 0.14 });
   } catch {}
   const hp = () => W < H && W <= 1100,
     rebah = () => H <= 500 && W > 560;
@@ -34,8 +36,9 @@
         )
       : scrollTo({ top: y, behavior: h && !calm && !window.__still ? 'smooth' : 'instant' });
   const layout = () => {
-    W = innerWidth;
-    H = innerHeight;
+    [W, H, HL] = layar();
+    kunciTinggi($('#bk'), ['#bt', '#bd', '#bx'], BONGKAR);
+    kunciTinggi($('#rk'), ['#rn', '#rd'], FOTO.map((f) => [f.n, f.d]));
     SE.forEach((s) => {
       const e = $('#' + s);
       box[s] = [e.offsetTop, e.offsetHeight];
@@ -491,7 +494,6 @@
     if (e.pointerType == 'touch') return;
     tx = (x / W) * 2 - 1;
     ty = (y / H) * 2 - 1;
-    document.documentElement.style.setProperty('--la', Math.atan2(ty, tx) * 57.3 + 90 + 'deg');
   });
   addEventListener('pointerdown', (e) => {
     geser = 0;
@@ -678,8 +680,15 @@
 
   /* ================= bingkai ================= */
   const ukS = {};
-  let slow = 0.016,
-    lam = 0.016,
+  const rkE = $('#rk'),
+    jtE = $('#jt'),
+    jrE = $('#jr'),
+    ftE = $('#foto'),
+    glE = $('#gl'),
+    lgE = $('#langit'),
+    mtE = $('#mthr'),
+    mkE = $('#merk');
+  let lokW = 0,
     mulaiT = null,
     mlmA = null,
     fA = '';
@@ -688,7 +697,7 @@
       dt = Math.min(0.04, raw);
     t0 = nw;
     clk += calm ? 0 : dt;
-    Y = calm || paksa ? scrollY : Y + (scrollY - Y) * (1 - Math.exp(-dt * 12));
+    Y = calm || paksa ? scrollY : Y + (scrollY - Y) * (1 - Math.exp(-dt * (sentuh ? 24 : 18)));
     if (Math.abs(scrollY - Y) < 0.3) Y = scrollY;
     mx += (tx - mx) * 0.05;
     my += (ty - my) * 0.05;
@@ -707,7 +716,7 @@
     /* tentang */
     {
       const p = cl((Y - box.tentang[0] + H * 0.35) / (box.tentang[1] - H * 0.75));
-      viE.forEach((e, i) => e.style.setProperty('--o', mix(0.16, 1, cl(p * (viE.length + 5) * 1.25 - i, 0, 4) / 4)));
+      if (Math.abs(Y - box.tentang[0]) < box.tentang[1] + H) viE.forEach((e, i) => tulis(e, '--o', mix(0.16, 1, cl(p * (viE.length + 5) * 1.25 - i, 0, 4) / 4).toFixed(2)));
       const n = p > 0.42;
       faE.forEach((e, i) => odo(e, n ? String(FAKTA[i][0]) : '0'.repeat(String(FAKTA[i][0]).length)));
     }
@@ -718,7 +727,7 @@
       while (bi < 5 && pb >= BT[bi + 1]) bi++;
       ganti($('#bt'), BONGKAR[bi][0]);
       isi($('#bd'), BONGKAR[bi][1]);
-      isi($('#bx'), BONGKAR[bi][2]);
+      isi($('#bx'), diam && !bi ? '' : BONGKAR[bi][2]); // gambar jadi tidak bisa diputar
     }
 
     /* foto: seberapa terbuka kisinya */
@@ -742,19 +751,21 @@
       odo($('#rj'), jamT(jamR));
       const o = 1 - ss(3.2, 3.55, pr),
         e = $('#jg');
-      e.style.opacity = o;
-      e.style.visibility = o < 0.02 ? 'hidden' : '';
-      e.style.translate = `0 ${(1 - o) * 40}px`;
-      $('#rk').style.transform = hp() || !rebah() ? `translateY(${(1 - o) * (e.offsetHeight + (hp() ? 12 : 20))}px)` : '';
+      const jw = e.offsetWidth,
+        jh = e.offsetHeight;
+      tulis(e, 'opacity', o.toFixed(3));
+      tulis(e, 'visibility', o < 0.02 ? 'hidden' : 'visible');
+      tulis(e, 'translate', `0 ${((1 - o) * 40).toFixed(1)}px`);
+      tulis(rkE, 'transform', hp() || !rebah() ? `translateY(${((1 - o) * (jh + (hp() ? 12 : 20))).toFixed(1)}px)` : 'none');
       const kv = kelvin(jr);
-      e.style.setProperty('--kv', kv);
-      $('#jt').style.transform =
-        `translate(${24 + jx(Math.min(jr, 20)) * (e.offsetWidth - 48)}px,${10 + (jy(jr) / 100) * (e.offsetHeight - 20)}px)`;
-      if (document.activeElement !== $('#jr')) $('#jr').value = jx(jr) * 1000;
+      tulis(e, '--kv', kv);
+      tulis(jtE, 'transform', `translate(${(24 + jx(Math.min(jr, 20)) * (jw - 48)).toFixed(1)}px,${(10 + (jy(jr) / 100) * (jh - 20)).toFixed(1)}px)`);
+      if (document.activeElement !== jrE) jrE.value = jx(jr) * 1000;
     }
-    $('#foto').style.visibility = bk > 0.001 ? '' : 'hidden';
+    tulis(ftE, 'visibility', bk > 0.001 ? 'visible' : 'hidden');
+    if (diam) diam.foto(bk, bK, ni);
     if (F && bk > 0.001 && !document.hidden) {
-      const par = [mx * (calm ? 0 : 0.013) + (calm ? 0 : Math.sin(clk * 0.35) * 0.004), -my * (calm ? 0 : 0.008)],
+      const par = [mx * (calm ? 0 : 0.013), -my * (calm ? 0 : 0.008)],
         zm = zmF(),
         S = (a, b, k, fd, i) => ({
           a: FOTO[a]?.i ?? a,
@@ -796,11 +807,11 @@
         k = jam.toFixed(2);
       if (ukS.lg !== k) {
         ukS.lg = k;
-        const L = $('#langit').style;
+        const L = lgE.style;
         [1, 2, 3].forEach((n) => L.setProperty('--l' + n, lw(LG[i][n], LG[i + 1][n], q)));
         const t = (jam - 6) / 12;
-        $('#mthr').style.transform = `translate(${mix(0.9, 0.1, t) * W}px,${mix(0.75, 0.1, Math.sin(cl(t) * PI)) * H}px)`;
-        $('#mthr').style.opacity = 1 - mlm;
+        mtE.style.transform = `translate(${mix(0.9, 0.1, t) * W}px,${mix(0.75, 0.1, Math.sin(cl(t) * PI)) * HL}px)`;
+        mtE.style.opacity = 1 - mlm;
       }
     }
     const gelap = bk > 0.5 || mlm > 0.5;
@@ -812,20 +823,21 @@
     /* nama kaca */
     {
       const p = prog('awal'),
-        e = $('#merk'),
+        e = mkE,
         o = 1 - ss(0.3, 0.9, p);
-      e.style.visibility = o > 0.01 ? '' : 'hidden';
-      e.style.opacity = o;
-      e.style.transform = calm
+      tulis(e, 'visibility', o > 0.01 ? 'visible' : 'hidden');
+      tulis(e, 'opacity', o.toFixed(3));
+      if (o > 0.01) tulis(e, 'transform', calm
         ? hp()
           ? `translateY(${-0.225 * H}px)`
           : `translateY(${-0.2 * H}px)`
-        : `translateY(${(hp() ? -0.225 : rebah() ? -0.16 : -0.19) * H - ss(0, 1, p) * H * 0.3}px) scale(${1 + p * 0.2})`;
+        : `translateY(${((hp() ? -0.225 : rebah() ? -0.16 : -0.19) * H - ss(0, 1, p) * H * 0.3 - (HL - H) / 2).toFixed(1)}px) scale(${(1 + p * 0.2).toFixed(4)})`);
     }
 
     /* maket */
+    if (diam) diam.maket(s, pb, jam);
     const vis = K && bk < 0.999 && !document.hidden;
-    $('#gl').style.visibility = K && bk < 0.999 ? '' : 'hidden';
+    tulis(glE, 'visibility', K && bk < 0.999 ? 'visible' : 'hidden');
     if (vis) {
       const i = SE.indexOf(s),
         dek = SE[i + 1],
@@ -937,6 +949,10 @@
 
     /* lokasi */
     if (Math.abs(Y - box.lokasi[0]) < H * 2) {
+      if (lokW !== W) {
+        lokW = W;
+        loE.forEach((e) => (e._u = null));
+      }
       const daftar = hp() || rebah(),
         cx = W * 0.65,
         cy = H * 0.47,
@@ -946,8 +962,8 @@
       $('#cc').style.display = daftar ? 'none' : '';
       if (daftar)
         loE.forEach((e) => {
-          e.style.transform = '';
-          e.style.opacity = '';
+          tulis(e, 'transform', 'none');
+          tulis(e, 'opacity', 1);
         });
       else {
         const rr = (n) => R * (0.2 + 0.8 * (n / 30));
@@ -962,6 +978,7 @@
           teE[i].setAttribute('y', cy + r * 0.707 + 4);
           teE[i].style.opacity = ms * (i % 2 ? 1 : 0);
         });
+        const UK = loE.map((e) => (e._u ??= [e.offsetWidth, e.offsetHeight]));
         loE.forEach((e, i) => {
           const g = LOKASI[i][sibuk ? 2 : 1];
           if (paksa || calm) loR[i] = g;
@@ -974,8 +991,9 @@
             r = rr(loR[i] + 1.5) * ms,
             x = cx + Math.cos(a) * r * ex,
             y = cy + Math.sin(a) * r;
-          e.style.opacity = ms;
-          e.style.transform = `translate(${cl(x - e.offsetWidth / 2, 8, W - e.offsetWidth - 8)}px,${cl(y - e.offsetHeight / 2, 70, H - 150)}px) scale(${mix(0.6, 1, ms)})`;
+          const [lw2, lh2] = UK[i];
+          tulis(e, 'opacity', ms.toFixed(3));
+          tulis(e, 'transform', `translate(${cl(x - lw2 / 2, 8, W - lw2 - 8).toFixed(1)}px,${cl(y - lh2 / 2, 70, H - 150).toFixed(1)}px) scale(${mix(0.6, 1, ms).toFixed(4)})`);
           const l = liE[i];
           l.setAttribute('x1', cx);
           l.setAttribute('y1', cy);
@@ -985,38 +1003,96 @@
         });
       }
     }
-    slow = mix(slow, raw, 0.05);
-    lam = mix(lam, Math.min(raw, 0.1), 0.03);
-    if (!paksa && clk > 5 && slow > 0.03 && slow < 0.3) {
-      if (bk > 0.5) F?.pelan();
-      else K?.pelan();
-      slow = 0.016;
-    }
-    if (!hemat && !window.__still && clk > 9 && lam > 0.04) {
-      hemat = true;
-      KC.forEach((e) => (e.style.backdropFilter = ''));
-    }
   };
+  /* ================= gambar jadi, untuk perangkat tanpa kartu grafis yang memadai =================
+     img/diam: awal di enam jam, tentang, kluster, enam tahap bongkar, rumah per tipe dan lantai, lokasi, dan malam.
+     l = mendatar, p = tegak. Dibuat dari maket 3D di halaman ini juga. */
+  const gambarJadi = () => {
+    const arah = () => (hp() ? 'p' : 'l'),
+      M = bingkaiDiam($('#dm'), (n) => `img/diam/${arah()}-${n}.webp`),
+      P = bingkaiDiam($('#df'), (n) => `img/${n}.webp`),
+      JM = [6.2, 8.5, 13, 16.5, 17.9, 19.5];
+    let ar = arah();
+    return {
+      siap: () => M.ambil('awal1'),
+      maket(s, pb, jam) {
+        if (ar !== arah()) {
+          ar = arah();
+          M.ulang();
+        }
+        let n = 'malam',
+          l = [];
+        if (s == 'awal') {
+          const i = JM.reduce((b, j, i) => (Math.abs(j - jamU) < Math.abs(JM[b] - jamU) ? i : b), 0);
+          n = 'awal' + i;
+          l = ['awal' + Math.min(5, i + 1), 'tentang'];
+        } else if (s == 'tentang') [n, l] = ['tentang', ['kluster']];
+        else if (s == 'kluster') [n, l] = ['kluster', ['b0', 'b1']];
+        else if (s == 'bongkar') {
+          let i = 0;
+          while (i < 5 && pb >= BT[i + 1]) i++;
+          [n, l] = ['b' + i, ['b' + Math.min(5, i + 1), i > 3 ? 'dahan-utuh' : '']];
+        } else if (s == 'fasad' || s == 'ruang') {
+          n = rg && s == 'fasad' ? `${tpF}-${rg}` : `${tpF}-${lantai}`;
+          l = [`${tpF}-${lantai == 'dua' ? 'satu' : 'dua'}`];
+        } else if (s == 'lokasi') [n, l] = ['lokasi', ['malam']];
+        M.kunci(n, l);
+        tulis($('#dm'), 'transform', calm ? 'none' : `translate(${(-mx * 7).toFixed(1)}px,${(-my * 5).toFixed(1)}px) scale(1.03)`);
+      },
+      foto(bk, bK, i) {
+        const e = $('#df');
+        tulis(e, 'opacity', bk.toFixed(3));
+        tulis(e, 'visibility', bk > 0.002 ? 'visible' : 'hidden');
+        if (bk > 0.002) bK > 0 ? P.kunci('luar_senja') : P.kunci(FOTO[i].i, [FOTO[i + 1]?.i]);
+      },
+    };
+  };
+  const jadiDiam = async () => {
+    if (diam) return;
+    const d = gambarJadi();
+    akar.remove('kaca');
+    await d.siap();
+    diam = d;
+    akar.add('diam');
+    $('#awal .k1 p').textContent = '23 rumah, satu taman di tengah, dan mobil hanya lewat di pinggir. Geser jamnya, lalu pilih rumahmu.';
+    K?.buang();
+    K = F = null;
+    window.__k = null;
+  };
+  const jaga = penjaga(
+    () => !diam && window.__siap,
+    (t) => {
+      if (akar.contains('kaca')) return akar.remove('kaca');
+      const foto = Y > box.ruang[0] - H * 0.4 && Y < box.lokasi[0] - H * 0.5;
+      if (t > 90 || !(foto ? F : K)?.pelan()) jadiDiam();
+    },
+  );
   const loop = (n) => {
+    requestAnimationFrame(loop);
+    jaga(n);
     len?.raf(n);
     frame(n);
-    requestAnimationFrame(loop);
   };
   let hk = null,
-    lW = 0,
-    lH = 0;
+    tu = 0;
   addEventListener('resize', () => {
-    const kecilSaja = innerWidth === lW && Math.abs(innerHeight - lH) < 170 && KCL;
-    layout();
-    F?.ukur();
-    K?.ukur();
-    if (!kecilSaja) {
-      lW = W;
-      lH = H;
+    // bilah alamat ponsel yang muncul dan hilang bukan perubahan ukuran
+    if (sentuh && innerWidth === W) return;
+    cancelAnimationFrame(tu);
+    tu = requestAnimationFrame(() => {
+      layout();
+      F?.ukur();
+      K?.ukur();
       hk?.bikin();
-    }
-    pilT(secA);
+      pilT(secA);
+    });
   });
+  ['#gl', '#foto'].forEach((q) =>
+    $(q).addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      jadiDiam();
+    }),
+  );
 
   /* ================= muat ================= */
   const mulai = async () => {
@@ -1046,10 +1122,9 @@
       ...daf.map(muatG),
     ]);
     layout();
-    lW = W;
-    lH = H;
+    const lemah = !window.__paksa && (await lemahGL());
     try {
-      F = Foto($('#foto'), KCL);
+      if (!lemah) F = Foto($('#foto'), KCL || sentuh);
     } catch (e) {
       console.warn(e);
     }
@@ -1062,7 +1137,10 @@
       return k;
     };
     for (const k in IMG) {
-      F?.muat(k, kc(IMG[k]));
+      if (F) {
+        F.muat(k, kc(IMG[k]));
+        await jeda();
+      }
       if (k.endsWith('_z')) {
         const c = document.createElement('canvas'),
           x = c.getContext('2d', { willReadFrequently: true });
@@ -1075,53 +1153,72 @@
         DZ[k.slice(0, -2)] = a;
       }
     }
+    $('#mt').textContent = 'Menata perabot';
+    await jeda(30);
     try {
-      K = Maket($('#gl'), KCL);
-      K.ukur();
+      if (!lemah) {
+        K = Maket($('#gl'), KCL || sentuh);
+        K.ukur();
+      }
     } catch (e) {
       console.warn(e);
+      K = null;
     }
+    await jeda();
     hk = hurufKaca($('#merk'), 'teduh');
     if (rg) rg = null;
     tUnit();
-    const bs = W > 760;
-    kaca($('#tab'), { tepi: 30, kuat: 44, blur: 4, pelangi: 0.09 });
-    $$('header>*').forEach((e) => kaca(e, { tepi: 22, kuat: 32, blur: 3.5, pelangi: 0.09 }));
-    $$('.kr.lg').forEach((e) => kaca(e, { tepi: bs ? 48 : 28, kuat: bs ? 80 : 42, blur: 9 }));
-    ['#jg', '#lt', '#lg'].forEach((q) => kaca($(q), { tepi: 30, kuat: 48, blur: 5 }));
-    if (bs) $$('.lb').forEach((e) => kaca(e, { tepi: 18, kuat: 24, blur: 3 }));
     layout();
     pilT('awal');
     window.__f = frame;
     window.__k = K;
     const L = $('#muat');
     // rumah rinci dibangun dan digambar sekali di balik kisi pembuka, supaya gulirannya tidak tersendat nanti
+    const contoh = {
+      t: 0,
+      lihat: { x: 0, y: 3, z: 0, ya: 0.5, pi: 0.4, j: 40, ox: 0, oy: 0 },
+      unit: pil,
+      tp: 'dahan',
+      sunyi: 1,
+      pelat: 0,
+      lolos: LO,
+      angkat,
+      bongkar: 0,
+      buka1: 0,
+      buka2: 0,
+      angin: 0,
+      hujan: 0,
+      masuk: 1,
+      jam: 9,
+      malam: 0,
+      dekat: true,
+    };
     if (K && !window.__still) {
-      $('#mt').textContent = 'Menata perabot';
-      await new Promise((r) => setTimeout(r, 60));
-      K.gambar({
-        t: 0,
-        lihat: { x: 0, y: 3, z: 0, ya: 0.5, pi: 0.4, j: 40, ox: 0, oy: 0 },
-        unit: pil,
-        tp: 'dahan',
-        sunyi: 1,
-        pelat: 0,
-        lolos: LO,
-        angkat,
-        bongkar: 0,
-        buka1: 0,
-        buka2: 0,
-        angin: 0,
-        hujan: 0,
-        masuk: 1,
-        jam: 9,
-        malam: 0,
-        dekat: true,
-      });
-    }
+      try {
+        // semua tipe rumah, shader, dan sudut pandang disiapkan sekarang, lalu diukur berapa lama kartu grafis menggambar satu bingkai
+        K.gambar({ ...contoh, kaku: true });
+        await K.siapkan();
+        for (const tp in TIPE) {
+          K.gambar({ ...contoh, tp, kaku: true });
+          await tuntas(K.gl);
+        }
+        const jauh = { ...contoh, unit: -1, sunyi: 0, dekat: false, kaku: true, lihat: { x: 0, y: 2, z: 0, ya: 0.42, pi: 0.3, j: hp() ? 215 : 168, ox: 0, oy: 0.1 } };
+        let t = 0;
+        for (;;) {
+          t = await ukurGL(K.gl, () => K.gambar(jauh));
+          if (window.__paksa || t < 15 || !K.pelan()) break;
+        }
+        if (t > 30 && !window.__paksa) await jadiDiam();
+        else akar.toggle('kaca', !sentuh && t < 7);
+      } catch (e) {
+        console.warn(e);
+        await jadiDiam();
+      }
+    } else if (!K) await jadiDiam();
     if (window.__still) L.remove();
     else {
-      frame(performance.now());
+      t0 = performance.now();
+      frame(t0);
       L.classList.add('ok');
       setTimeout(() => L.remove(), 1700);
     }

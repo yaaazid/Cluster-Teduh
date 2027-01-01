@@ -38,3 +38,9 @@ Nama, harga, ukuran, dan kontak yang ada sekarang hanya ilustrasi.
 | `lib/` | three.js 0.159 dan Lenis |
 
 Huruf Onest memakai lisensi SIL OFL (lihat `font/`).
+
+## Kelancaran di berbagai perangkat
+
+Di balik layar pembuka, `js/lancar.js` menguji kartu grafis perangkatnya. Yang kuat mendapat maket 3D penuh, yang lebih lemah mendapat ketajaman yang diturunkan, dan perangkat tanpa kartu grafis yang memadai mendapat gambar yang sudah jadi dari `img/diam` (maket di tiap bagian). Kalau di tengah jalan halaman melambat, `penjaga` menurunkan bebannya sendiri.
+
+Kalau bentuk 3D-nya diubah, gambar jadinya perlu dibuat ulang. Angka `?v=` di `index.html` perlu diganti setiap kali file CSS atau JS berubah, supaya pengunjung lama tidak memakai campuran versi.

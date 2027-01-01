@@ -1,12 +1,12 @@
 /* Foto berdimensi: foto + peta kedalaman = parallax dan fokus yang bisa dipindah.
    Transisinya kisi kayu: bilah tegak yang berputar, lubangnya tembus ke maket 3D di belakang. */
 const Foto = (cv, kecil) => {
-  const g = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+  const g = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, preserveDrawingBuffer: true });
   if (!g) return null;
   const VS = '#version 300 es\nin vec2 a;out vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}',
     HD = `#version 300 es
 precision highp float;in vec2 u;out vec4 o;uniform vec2 rs;
-#define TAP ${kecil ? 26 : 48}
+#define TAP ${kecil ? 22 : 34}
 vec3 lin(vec3 c){c=pow(c,vec3(2.2));return c/(1.06-c*.94);}
 vec3 dis(vec3 c){c=c*1.06/(1.+c*.94);return pow(max(c,0.),vec3(.4545));}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -83,11 +83,14 @@ float r=length((u-.5)*vec2(1.,.9));a*=1.-vg*r*r;a+=(h1(dot(gl_FragCoord.xy,vec2(
   let fb = [],
     W = 0,
     H = 0,
-    q = 2;
+    q = 1.5,
+    lalu = '';
   const ukur = () => {
-    const d = Math.min(devicePixelRatio || 1, q);
-    W = cv.width = Math.round(innerWidth * d);
-    H = cv.height = Math.round(innerHeight * d);
+    const [lw, , lh] = layar(),
+      d = Math.min(devicePixelRatio || 1, q, Math.sqrt(1.9e6 / (lw * lh)));
+    lalu = '';
+    W = cv.width = Math.round(lw * d);
+    H = cv.height = Math.round(lh * d);
     fb.forEach((b) => {
       g.deleteTexture(b.t);
       g.deleteFramebuffer(b.f);
@@ -144,15 +147,20 @@ float r=length((u-.5)*vec2(1.,.9));a*=1.-vg*r*r;a+=(h1(dot(gl_FragCoord.xy,vec2(
         [g.TEXTURE_WRAP_T, g.MIRRORED_REPEAT],
       ].forEach((k) => g.texParameteri(g.TEXTURE_2D, ...k));
     },
+    gl: g,
+    /** Satu tingkat lebih ringan; false kalau sudah yang paling ringan. */
     pelan() {
-      const m = Math.min(devicePixelRatio || 1, 1.25);
-      if (q > m) {
-        q = Math.max(m, Math.min(q, devicePixelRatio || 1) * 0.85);
-        ukur();
-      }
+      if (q < 0.7) return false;
+      q = Math.max(0.65, Math.min(q, devicePixelRatio || 1) * 0.76);
+      ukur();
+      return true;
     },
     // s: satu atau dua adegan { a, b, m, z, fd, ap, ms, sg, zm }
     gambar(s, x) {
+      // tidak ada yang berubah, tidak perlu digambar lagi
+      const kn = JSON.stringify([s, x], (_, v) => (typeof v == 'number' ? Math.round(v * 2500) : v));
+      if (kn === lalu) return;
+      lalu = kn;
       g.viewport(0, 0, W, H);
       const cr = crop();
       s.forEach((e, i) => {
